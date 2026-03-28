@@ -2,7 +2,7 @@
 # From license-server/:
 #   cp .env.local.example .env.local && php artisan key:generate
 #   docker compose --env-file .env.local -f docker-compose.local.yml up -d --build
-# Integrated EDZero (https://license.edzero.test): repo-root docker-compose.local.yml + License/license-server/.env.local
+# Integrated EDZero (https://license.edzero.test): repo-root docker-compose.local.yml + license/license-server/.env.local
 
 services:
   license-pgsql:

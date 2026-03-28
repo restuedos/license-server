@@ -50,7 +50,7 @@ load_env() {
 
 usage() {
   cat <<'EOF'
-Usage (run from License/license-server):
+Usage (run from license/license-server):
   ./docker-helper.sh init [--local]     - up -d --build, wait for DB, make:db, composer, migrate:fresh --seed
                                           Default: prod stack. --local: docker-compose.local*.yml + .env.local
                                           Prod requires LICENSE_KEYS_DIR (host path with RSA private keys).
