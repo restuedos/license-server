@@ -1,0 +1,30 @@
+# Optional: pgAdmin for license-pgsql only. Merge with docker-compose.local.yml:
+#   docker compose --env-file .env.local -f docker-compose.local.yml -f docker-compose.local.override.yml --profile tools up -d
+#
+# UI: http://localhost:${FORWARD_LICENSE_PGADMIN_PORT:-5051} (default 5051 to avoid clashing with EDZero pgAdmin on 5050)
+
+services:
+  pgadmin:
+    profiles: [tools]
+    image: dpage/pgadmin4
+    container_name: license-pgadmin-local
+    env_file:
+      - .env.local
+    environment:
+      PGADMIN_DEFAULT_EMAIL: '${PGADMIN_DEFAULT_EMAIL}'
+      PGADMIN_DEFAULT_PASSWORD: '${PGADMIN_DEFAULT_PASSWORD}'
+      PGADMIN_CONFIG_SERVER_MODE: 'True'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'True'
+      PGADMIN_CONFIG_MASTER_PASSWORD: '${PGADMIN_CONFIG_MASTER_PASSWORD}'
+    ports:
+      - "${FORWARD_LICENSE_PGADMIN_PORT:-5051}:80"
+    depends_on:
+      license-pgsql:
+        condition: service_healthy
+    volumes:
+      - license-pgadmin-data-local:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+
+volumes:
+  license-pgadmin-data-local:
+    driver: local

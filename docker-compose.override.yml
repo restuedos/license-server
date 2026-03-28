@@ -1,0 +1,30 @@
+# Optional: pgAdmin for production stack (docker-compose.yml). Not started unless profile tools is enabled:
+#   docker compose --env-file .env.prod --profile tools up -d
+#
+# Bind LICENSE_PGADMIN_PORT only on trusted networks / localhost.
+
+services:
+  pgadmin:
+    profiles: [tools]
+    image: dpage/pgadmin4
+    container_name: license-pgadmin-prod
+    env_file:
+      - .env.prod
+    environment:
+      PGADMIN_DEFAULT_EMAIL: '${PGADMIN_DEFAULT_EMAIL}'
+      PGADMIN_DEFAULT_PASSWORD: '${PGADMIN_DEFAULT_PASSWORD}'
+      PGADMIN_CONFIG_SERVER_MODE: 'True'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'True'
+      PGADMIN_CONFIG_MASTER_PASSWORD: '${PGADMIN_CONFIG_MASTER_PASSWORD}'
+    ports:
+      - "${LICENSE_PGADMIN_PORT:-5051}:80"
+    depends_on:
+      license-pgsql:
+        condition: service_healthy
+    volumes:
+      - license-pgadmin-data-prod:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+
+volumes:
+  license-pgadmin-data-prod:
+    driver: local

@@ -1,0 +1,38 @@
+# Local: bind-mount source. Use .env.local (same pattern as EDZero root docker-compose.local.yml).
+# From license-server/:
+#   cp .env.local.example .env.local && php artisan key:generate
+#   docker compose --env-file .env.local -f docker-compose.local.yml up -d --build
+# Integrated EDZero (https://license.edzero.test): repo-root docker-compose.local.yml + License/license-server/.env.local
+
+services:
+  license-pgsql:
+    image: postgres:17
+    env_file:
+      - .env.local
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-license_server}
+      POSTGRES_USER: ${DB_USERNAME:-license_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-license_password}
+    volumes:
+      - license-pgsql-data-local:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d \"$$POSTGRES_DB\" -U \"$$POSTGRES_USER\""]
+      retries: 3
+      timeout: 5s
+
+  license-verification:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${LICENSE_SERVER_HOST_PORT:-18080}:8080"
+    env_file:
+      - .env.local
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      license-pgsql:
+        condition: service_healthy
+
+volumes:
+  license-pgsql-data-local:

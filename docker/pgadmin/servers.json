@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "License server DB (license-pgsql)",
+      "Group": "Servers",
+      "Host": "license-pgsql",
+      "Port": 5432,
+      "MaintenanceDB": "license_server",
+      "Username": "license_user",
+      "SSLMode": "prefer"
+    }
+  }
+}
