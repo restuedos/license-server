@@ -118,15 +118,16 @@ php artisan db:seed
 
 ## RSA keys
 
-Generate keys from the **License** folder (repo root `License/`), not inside this project only:
+Generate keypairs **from this repository** (works the same in a standalone `license-server` clone or inside the EDZero `license/license-server/` tree):
 
 ```bash
-cd ..   # License/
-./generate-keys.sh
+./scripts/generate-keys.sh
 ```
 
-- Private keys stay under `license-server/storage/keys/` (or paths in `.env.local` / `.env.prod`).
-- Copy **public** keys into the **EDZero app**: `storage/app/private/license-encryption-public.rsa` and `license-verification-public.rsa` (see `../README.md`).
+- **Private** keys: `storage/keys/*.rsa` — gitignored; set `LICENSE_*_PRIVATE_KEY_PATH` in `.env` / Docker mounts.
+- **Public** keys for client apps: `client-keys/*.rsa` — directory is gitignored; copy into the app as `storage/app/private/license-encryption-public.rsa` and `license-verification-public.rsa`.
+
+Do **not** commit real `client-keys/` or `storage/keys/` outputs; regenerate per environment as needed.
 
 ---
 
@@ -165,17 +166,17 @@ Compose loads **`--env-file`** for variable substitution (same idea as passing a
 
 ### Inside full EDZero local stack (recommended for day-to-day)
 
-From the **repository root**: ensure `License/license-server/.env.local` exists (see [`.env.local.example`](./.env.local.example)). Root [`docker-compose.local.yml`](../../docker-compose.local.yml) mounts this project and injects that file; it **overrides** `APP_URL`, `SESSION_DOMAIN`, and `DB_HOST` for `https://license.edzero.test` and the shared Docker network.
+From the **repository root**: ensure `license/license-server/.env.local` exists (see [`.env.local.example`](./.env.local.example)). Root [`docker-compose.local.yml`](../../docker-compose.local.yml) mounts this project and injects that file; it **overrides** `APP_URL`, `SESSION_DOMAIN`, and `DB_HOST` for `https://license.edzero.test` and the shared Docker network.
 
 ```bash
 dockhelp compose up -d --local
 ```
 
-Services: `license-verification` + `license-pgsql`. App reaches the API at **`https://license.edzero.test`**. Use the same `DB_*` credentials in `License/license-server/.env.local` as the fixed Postgres service in root compose (`license_server` / `license_user` / `license_password` unless you change both places).
+Services: `license-verification` + `license-pgsql`. App reaches the API at **`https://license.edzero.test`**. Use the same `DB_*` credentials in `license/license-server/.env.local` as the fixed Postgres service in root compose (`license_server` / `license_user` / `license_password` unless you change both places).
 
 ### Only license stack (isolated, local dev)
 
-From **`License/license-server/`**:
+From **`license/license-server/`**:
 
 ```bash
 cp .env.local.example .env.local
@@ -185,7 +186,7 @@ docker compose --env-file .env.local -f docker-compose.local.yml up -d --build
 Or from the EDZero repository root:
 
 ```bash
-docker compose --env-file License/license-server/.env.local -f License/license-server/docker-compose.local.yml up -d --build
+docker compose --env-file license/license-server/.env.local -f license/license-server/docker-compose.local.yml up -d --build
 ```
 
 Default API: `http://localhost:18080` (override with `LICENSE_SERVER_HOST_PORT` in `.env.local`).

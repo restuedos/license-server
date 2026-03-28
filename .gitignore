@@ -20,6 +20,7 @@
 /public/storage
 /storage/*.key
 /storage/keys/*.rsa
+/client-keys
 /storage/pail
 /storage/api-docs
 /vendor
