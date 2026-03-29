@@ -37,6 +37,11 @@ class License extends Model
         return $this->hasMany(LicenseActivation::class);
     }
 
+    public function deviceBlocks(): HasMany
+    {
+        return $this->hasMany(LicenseDeviceBlock::class);
+    }
+
     public function generationLogs(): HasMany
     {
         return $this->hasMany(LicenseGenerationLog::class);

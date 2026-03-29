@@ -40,6 +40,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(LicenseGenerationLog::class);
     }
 
+    public function licenseDeviceBlocks(): HasMany
+    {
+        return $this->hasMany(LicenseDeviceBlock::class, 'blocked_by_user_id');
+    }
+
     public static function generatePlainAdminApiKey(): string
     {
         return 'lic_'.bin2hex(random_bytes(24));

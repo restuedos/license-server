@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LicenseActivation extends Model
 {
@@ -28,5 +29,13 @@ class LicenseActivation extends Model
     public function license(): BelongsTo
     {
         return $this->belongsTo(License::class);
+    }
+
+    /**
+     * Block records that referenced this activation when it was created (FK may be null after activation delete).
+     */
+    public function deviceBlocks(): HasMany
+    {
+        return $this->hasMany(LicenseDeviceBlock::class, 'license_activation_id');
     }
 }
