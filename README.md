@@ -11,6 +11,7 @@ For **end-to-end** workflows (keys, client package, what to send to customers), 
 | Capability | Notes |
 |------------|--------|
 | **Verify / activate** | `POST /api/license/verify` — called by the app (`license-client`) during `/license/activate`. |
+| **Heartbeat** | `POST /api/license/heartbeat` — app sends stored **`license_token`** + **`signature`**; server verifies RSA (needs **`LICENSE_VERIFICATION_PUBLIC_KEY_PATH`**), checks DB **`status`**, and requires an existing activation for the device bucket. Called by **`php artisan license:heartbeat`** (scheduled daily when enabled on the app). |
 | **Generate** | `POST /api/license/generate` — protected by `X-License-Admin-Key`; also available via Artisan on the server. |
 | **Admin UI** | Filament at `/admin` — licenses, activations, policies. |
 | **Crypto** | RSA-OAEP for inbound license keys; signed license tokens for the client. |
@@ -104,7 +105,8 @@ Important variables (examples above are authoritative):
 | `LICENSE_ADMIN_API_KEY` | Header value for `POST /api/license/generate`. |
 | `LICENSE_ALLOWED_APP_URLS` | Comma-separated app `APP_URL` values allowed to call verify (e.g. `https://edzero.co.id`). **Empty = any URL accepted** (dev only). Production: set explicitly. |
 | `LICENSE_PRODUCTION_ENVIRONMENTS` | Comma-separated client `environment` values (usually `APP_ENV`) mapped to the **prod** activation bucket; others use **nonprod**. **Must match** the EDZero app’s `LICENSE_PRODUCTION_ENVIRONMENTS`. See parent [`../README.md`](../README.md) § activation quotas. |
-| `LICENSE_VERIFY_MAX_ATTEMPTS_PER_MINUTE` / `LICENSE_GENERATE_MAX_ATTEMPTS_PER_MINUTE` | Per-IP throttle for `POST /api/license/verify` and `POST /api/license/generate`. |
+| `LICENSE_VERIFY_MAX_ATTEMPTS_PER_MINUTE` / `LICENSE_HEARTBEAT_MAX_ATTEMPTS_PER_MINUTE` / `LICENSE_GENERATE_MAX_ATTEMPTS_PER_MINUTE` | Per-IP throttle for verify, heartbeat, and generate. |
+| `LICENSE_VERIFICATION_PUBLIC_KEY_PATH` | Path to **`license-verification-public.rsa`** (from `client-keys/` after `generate-keys.sh`). **Required** for heartbeat. |
 | `FILAMENT_ADMIN_EMAIL` / `FILAMENT_ADMIN_PASSWORD` | Optional; if both set, `php artisan db:seed` creates or updates the Filament admin user. Legacy names `LICENSE_FILAMENT_ADMIN_*` still work. |
 
 Run migrations (and seed if you use Filament admin env vars):
@@ -138,6 +140,7 @@ Base path: `/api`
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | `POST` | `/license/verify` | Optional HMAC body (`LICENSE_REQUEST_HMAC_SECRET`); throttled per IP | Activate/verify a license key from the app. |
+| `POST` | `/license/heartbeat` | Same HMAC rules as verify when enabled; throttled per IP (`LICENSE_HEARTBEAT_MAX_ATTEMPTS_PER_MINUTE`) | Periodic status check; revoke takes effect on next successful call. |
 | `POST` | `/license/generate` | Header `X-License-Admin-Key`; throttled per IP | Create a new license record and return a key. |
 
 **Verify quotas:** `max_activations` is enforced per **`environment_bucket`** (`nonprod` | `prod`), derived from the request `environment` field and **`LICENSE_PRODUCTION_ENVIRONMENTS`**. Same fingerprint can hold one row per bucket; latest `app_url` is stored. See [`../README.md`](../README.md).
