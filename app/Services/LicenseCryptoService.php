@@ -58,4 +58,49 @@ class LicenseCryptoService
 
         return base64_encode($signature);
     }
+
+    /**
+     * Verify RSA-SHA256 signature on the license token (same keypair as {@see signToken}) and decode claims.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function verifyAndDecodeLicenseToken(string $licenseToken, string $signatureBase64): ?array
+    {
+        $path = (string) config('license.verification_public_key_path');
+        if ($path === '' || ! File::exists($path)) {
+            return null;
+        }
+
+        $publicKey = openssl_pkey_get_public(File::get($path));
+        if ($publicKey === false) {
+            return null;
+        }
+
+        $binarySignature = base64_decode($signatureBase64, true);
+        if ($binarySignature === false) {
+            unset($publicKey);
+
+            return null;
+        }
+
+        $verified = openssl_verify($licenseToken, $binarySignature, $publicKey, OPENSSL_ALGO_SHA256);
+        unset($publicKey);
+
+        if ($verified !== 1) {
+            return null;
+        }
+
+        $json = base64_decode($licenseToken, true);
+        if ($json === false) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $claims */
+        $claims = json_decode($json, true) ?? [];
+        if ($claims === []) {
+            return null;
+        }
+
+        return $claims;
+    }
 }

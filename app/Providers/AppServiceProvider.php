@@ -33,5 +33,11 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute($max)->by($request->ip());
         });
+
+        RateLimiter::for('license-heartbeat', function (Request $request) {
+            $max = (int) config('license.heartbeat_max_attempts_per_minute', 60);
+
+            return Limit::perMinute($max)->by($request->ip());
+        });
     }
 }

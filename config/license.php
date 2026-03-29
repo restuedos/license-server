@@ -6,6 +6,12 @@ return [
 
     'sign_private_key_path' => env('LICENSE_SIGN_PRIVATE_KEY_PATH', storage_path('keys/license-sign-private.rsa')),
 
+    /*
+    | Public half of the sign keypair (same file shipped to client as license-verification-public.rsa).
+    | Required for POST /api/license/heartbeat to verify stored tokens server-side.
+    */
+    'verification_public_key_path' => env('LICENSE_VERIFICATION_PUBLIC_KEY_PATH', base_path('client-keys/license-verification-public.rsa')),
+
     'request_hmac_secret' => env('LICENSE_REQUEST_HMAC_SECRET'),
 
     'require_request_hmac' => (bool) env('LICENSE_REQUIRE_REQUEST_HMAC', false),
@@ -21,6 +27,8 @@ return [
     ))),
 
     'verify_max_attempts_per_minute' => max(1, (int) env('LICENSE_VERIFY_MAX_ATTEMPTS_PER_MINUTE', 30)),
+
+    'heartbeat_max_attempts_per_minute' => max(1, (int) env('LICENSE_HEARTBEAT_MAX_ATTEMPTS_PER_MINUTE', 60)),
 
     'generate_max_attempts_per_minute' => max(1, (int) env('LICENSE_GENERATE_MAX_ATTEMPTS_PER_MINUTE', 20)),
 
