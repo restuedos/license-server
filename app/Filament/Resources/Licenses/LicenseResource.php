@@ -30,6 +30,7 @@ class LicenseResource extends Resource
     {
         return [
             RelationManagers\ActivationsRelationManager::class,
+            RelationManagers\DeviceBlocksRelationManager::class,
             RelationManagers\LicenseGenerationLogsRelationManager::class,
         ];
     }

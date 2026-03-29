@@ -2,13 +2,20 @@
 
 namespace App\Filament\Resources\Licenses\RelationManagers;
 
+use App\Models\LicenseActivation;
+use App\Models\LicenseDeviceBlock;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ActivationsRelationManager extends RelationManager
 {
@@ -58,13 +65,40 @@ class ActivationsRelationManager extends RelationManager
                 //
             ])
             ->recordActions([
+                Action::make('blockDevice')
+                    ->label('Block device')
+                    ->color('danger')
+                    ->icon(Heroicon::OutlinedNoSymbol)
+                    ->modalHeading('Block this device?')
+                    ->modalDescription('This device fingerprint cannot activate again for this license and environment bucket until the block is removed. The activation row is deleted so the slot is freed for other devices.')
+                    ->schema([
+                        Textarea::make('reason')
+                            ->label('Reason (optional)')
+                            ->maxLength(2000)
+                            ->rows(3),
+                    ])
+                    ->action(function (LicenseActivation $record, array $data): void {
+                        DB::transaction(function () use ($record, $data): void {
+                            LicenseDeviceBlock::query()->create([
+                                'license_id' => $record->license_id,
+                                'license_activation_id' => $record->id,
+                                'device_fingerprint' => $record->device_fingerprint,
+                                'environment_bucket' => $record->environment_bucket,
+                                'reason' => isset($data['reason']) && is_string($data['reason']) && trim($data['reason']) !== ''
+                                    ? trim($data['reason'])
+                                    : null,
+                                'blocked_by_user_id' => Auth::id(),
+                            ]);
+                            $record->delete();
+                        });
+                    }),
                 DeleteAction::make()
-                    ->label('Revoke'),
+                    ->label('Remove activation'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->label('Revoke selected'),
+                        ->label('Remove selected activations'),
                 ]),
             ]);
     }
