@@ -32,7 +32,7 @@ return new class extends Migration
         $duplicateKeys = DB::table('license_activations')
             ->selectRaw('license_id, environment_bucket, device_fingerprint, COUNT(*) as c')
             ->groupBy('license_id', 'environment_bucket', 'device_fingerprint')
-            ->having('c', '>', 1)
+            ->havingRaw('COUNT(*) > 1')
             ->get();
 
         foreach ($duplicateKeys as $key) {
